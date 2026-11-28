@@ -390,6 +390,10 @@ Falls back to `projectile-find-file' when the workspace has no projects."
 
 ;;; EPUB reading
 
+(defvar my/nov-cache-directory
+  (expand-file-name "nov/" doom-cache-dir)
+  "Directory for nov's extracted EPUB contents.")
+
 (use-package! nov
   :mode ("\\.epub\\'" . nov-mode)
   :init
@@ -401,8 +405,23 @@ Falls back to `projectile-find-file' when the workspace has no projects."
                             (getenv "USERPROFILE"))))
   :config
   (setq nov-text-width t
-        nov-header-line-format nil)
-  (add-hook 'nov-mode-hook #'visual-line-mode)
+        nov-header-line-format nil
+        nov-save-place-file (expand-file-name "nov-places" doom-cache-dir))
+
+  (defun my/nov-buffer-setup ()
+    "Set up an EPUB buffer for comfortable, read-only reading."
+    (visual-line-mode 1)
+    (when (fboundp 'goggles-mode)
+      (goggles-mode -1)))
+
+  (add-hook 'nov-mode-hook #'my/nov-buffer-setup)
+
+  (defun my/nov-initialize-in-cache (orig-fn path)
+    "Initialize PATH under `my/nov-cache-directory' with ORIG-FN."
+    (make-directory my/nov-cache-directory t)
+    (let ((temporary-file-directory
+           (file-name-as-directory my/nov-cache-directory)))
+      (funcall orig-fn path)))
 
   (defun my/nov-tolerate-corrupt-fonts (orig-fn directory filename)
     "Allow EPUBs with corrupt embedded fonts to open when content extracted."
@@ -433,6 +452,7 @@ Falls back to `projectile-find-file' when the workspace has no projects."
         (when (and IS-WINDOWS (file-exists-p local-filename))
           (delete-file local-filename)))))
 
+  (advice-add 'nov--initialize-temp-dir :around #'my/nov-initialize-in-cache)
   (advice-add 'nov-unzip-epub :around #'my/nov-tolerate-corrupt-fonts))
 
 ;;; Custom functions
