@@ -605,6 +605,11 @@ ARG is passed to `agent-shell-yank-dwim'."
                 (and (eq my/platform 'linux) '("--uid="))))
     (add-to-list 'agent-desk-accounts
                  '(:id antigravity :provider antigravity :label "Antigravity")
+                 t)
+    ;; A second Google account, signed in under its own GEMINI_HOME.
+    (add-to-list 'agent-desk-accounts
+                 '(:id antigravity-2 :provider antigravity :label "Antigravity·2"
+                   :home "~/.gemini-acp-2" :color "#bb9af7")
                  t))
   :config
   (agent-desk-register)
