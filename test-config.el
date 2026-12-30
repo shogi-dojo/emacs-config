@@ -163,6 +163,30 @@
     (should (eq (alist-get 'reload-buffer my/platform-extra-keybinding-actions)
                 'revert-buffer))))
 
+;;; Linux clipboard
+
+(defvar my/platform-keybinding-format)
+(defvar my/platform-extra-keybinding-keys)
+(defvar my/vterm-paste-source)
+
+(defmacro test-with-linux-keybindings (&rest body)
+  "Load platforms/keybindings-linux.el into fresh variables, then run BODY."
+  (declare (indent 0))
+  `(let ((my/platform-keybinding-format nil)
+         (my/platform-extra-keybinding-keys nil)
+         (my/vterm-paste-source nil))
+     (load (expand-file-name "platforms/keybindings-linux.el"
+                             (file-name-directory (or load-file-name
+                                                      buffer-file-name
+                                                      default-directory)))
+           nil t)
+     ,@body))
+
+(ert-deftest test-linux-vterm-paste-needs-no-external-tool ()
+  "Vterm paste should use Emacs's clipboard access, which works on Wayland."
+  (test-with-linux-keybindings
+    (should (eq my/vterm-paste-source 'gui-selection))))
+
 ;;; Platform file existence
 
 (ert-deftest test-platform-files-exist ()
