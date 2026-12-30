@@ -14,7 +14,7 @@ The config uses runtime platform detection in `config.el`, then loads a small pl
 | `platforms/windows.el` | Windows server startup, scrolling, toolbar, and installed-font choices |
 | `platforms/android.el` | Android/Termux server socket, touch keyboard, DOCX/PDF setup, scrolling, and font size |
 | `platforms/keybindings-macos.el` | macOS keybinding format and vterm paste source |
-| `platforms/keybindings-linux.el` | Linux keybinding format and vterm paste source |
+| `platforms/keybindings-linux.el` | Linux keybinding format, universal copy and paste keys, and vterm paste source |
 | `platforms/keybindings-windows.el` | Linux-style keybinding format with the native Windows clipboard |
 | `platforms/keybindings-android.el` | Android keybinding format, extra hardware keys, and vterm paste source |
 | `init.el` | Doom module superset used by all platforms |
@@ -48,7 +48,7 @@ Common binding actions and installation code live in `config.el`. Platform files
 | Windows | `C-c` prefix, matching Linux bindings |
 | Android | `A-` prefix plus `<Back>` and `<Reload>` hardware keys |
 
-Clipboard integration keeps `select-enable-clipboard` disabled, so the Emacs kill ring remains separate from the system clipboard. Use platform bindings such as `s-c`/`s-v` on macOS, `C-c c`/`C-c v` on Linux and Windows, or `A-c`/`A-v` on Android for system clipboard operations.
+Clipboard integration keeps `select-enable-clipboard` disabled, so the Emacs kill ring remains separate from the system clipboard. Use platform bindings such as `s-c`/`s-v` on macOS, `C-c c`/`C-c v` on Linux and Windows (Linux also has `C-<insert>`/`S-<insert>`), or `A-c`/`A-v` on Android for system clipboard operations.
 
 ## Editing Guidance
 

@@ -163,6 +163,58 @@
     (should (eq (alist-get 'reload-buffer my/platform-extra-keybinding-actions)
                 'revert-buffer))))
 
+;;; Linux clipboard
+
+(defvar my/platform-keybinding-format)
+(defvar my/platform-extra-keybinding-keys)
+(defvar my/vterm-paste-source)
+
+(defmacro test-with-linux-keybindings (&rest body)
+  "Load platforms/keybindings-linux.el into fresh variables, then run BODY."
+  (declare (indent 0))
+  `(let ((my/platform-keybinding-format nil)
+         (my/platform-extra-keybinding-keys nil)
+         (my/vterm-paste-source nil))
+     (load (expand-file-name "platforms/keybindings-linux.el"
+                             (file-name-directory (or load-file-name
+                                                      buffer-file-name
+                                                      default-directory)))
+           nil t)
+     ,@body))
+
+(ert-deftest test-linux-vterm-paste-needs-no-external-tool ()
+  "Vterm paste should use Emacs's clipboard access, which works on Wayland."
+  (test-with-linux-keybindings
+    (should (eq my/vterm-paste-source 'gui-selection))))
+
+(ert-deftest test-linux-universal-copy-and-paste-keys ()
+  "Ctrl+Insert copies and Shift+Insert pastes through the system clipboard."
+  (test-with-linux-keybindings
+    (let ((global (current-global-map))
+          (config (expand-file-name "config.el"
+                                    (file-name-directory (or load-file-name
+                                                             buffer-file-name
+                                                             default-directory)))))
+      (unwind-protect
+          (progn
+            (use-global-map (make-sparse-keymap))
+            ;; Evaluate only the keybinding forms; the rest of config.el needs Doom.
+            (with-temp-buffer
+              (insert-file-contents config)
+              (dolist (name '("(defconst my/platform-keybinding-actions"
+                              "(defconst my/platform-extra-keybinding-actions"
+                              "(defun my/platform-keybinding "
+                              "(defun my/apply-platform-keybindings"))
+                (goto-char (point-min))
+                (search-forward name)
+                (goto-char (match-beginning 0))
+                (eval (read (current-buffer)) t)))
+            (my/apply-platform-keybindings)
+            (should (eq (global-key-binding (kbd "C-<insert>")) 'clipboard-kill-ring-save))
+            (should (eq (global-key-binding (kbd "S-<insert>")) 'clipboard-yank))
+            (should (eq (global-key-binding (kbd "C-c c")) 'clipboard-kill-ring-save)))
+        (use-global-map global)))))
+
 ;;; Platform file existence
 
 (ert-deftest test-platform-files-exist ()
