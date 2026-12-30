@@ -679,7 +679,9 @@ ARG is passed to `agent-shell-yank-dwim'."
 (defconst my/platform-extra-keybinding-actions
   '((new-buffer . +default/new-buffer)
     (previous-buffer . crux-switch-to-previous-buffer)
-    (reload-buffer . revert-buffer))
+    (reload-buffer . revert-buffer)
+    (copy . clipboard-kill-ring-save)
+    (paste . clipboard-yank))
   "Extra platform keybinding actions keyed by logical action name.")
 
 (defun my/platform-keybinding (suffix)

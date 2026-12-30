@@ -187,6 +187,34 @@
   (test-with-linux-keybindings
     (should (eq my/vterm-paste-source 'gui-selection))))
 
+(ert-deftest test-linux-universal-copy-and-paste-keys ()
+  "Ctrl+Insert copies and Shift+Insert pastes through the system clipboard."
+  (test-with-linux-keybindings
+    (let ((global (current-global-map))
+          (config (expand-file-name "config.el"
+                                    (file-name-directory (or load-file-name
+                                                             buffer-file-name
+                                                             default-directory)))))
+      (unwind-protect
+          (progn
+            (use-global-map (make-sparse-keymap))
+            ;; Evaluate only the keybinding forms; the rest of config.el needs Doom.
+            (with-temp-buffer
+              (insert-file-contents config)
+              (dolist (name '("(defconst my/platform-keybinding-actions"
+                              "(defconst my/platform-extra-keybinding-actions"
+                              "(defun my/platform-keybinding "
+                              "(defun my/apply-platform-keybindings"))
+                (goto-char (point-min))
+                (search-forward name)
+                (goto-char (match-beginning 0))
+                (eval (read (current-buffer)) t)))
+            (my/apply-platform-keybindings)
+            (should (eq (global-key-binding (kbd "C-<insert>")) 'clipboard-kill-ring-save))
+            (should (eq (global-key-binding (kbd "S-<insert>")) 'clipboard-yank))
+            (should (eq (global-key-binding (kbd "C-c c")) 'clipboard-kill-ring-save)))
+        (use-global-map global)))))
+
 ;;; Platform file existence
 
 (ert-deftest test-platform-files-exist ()
