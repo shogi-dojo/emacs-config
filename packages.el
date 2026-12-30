@@ -69,8 +69,3 @@
     :recipe (:local-repo "~/projects/emacs/agent-desk" :files ("*.el"))))
 (package! nov)
 (package! substitute)
-;; Linux only
-(when (eq system-type 'gnu/linux)
-  (package! touchpad-scroll-mode
-    :recipe (:host github :repo "awu7/touchpad-scroll-mode"
-             :files ("touchpad.el"))))

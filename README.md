@@ -10,7 +10,7 @@ The config uses runtime platform detection in `config.el`, then loads a small pl
 |------|---------|
 | `config.el` | Shared Doom config, common UI, behavior, key chords, functions, and file associations |
 | `platforms/macos.el` | macOS-only paths, server startup, scrolling, toolbar, and font size |
-| `platforms/linux.el` | Linux-only server startup, touchpad scrolling, toolbar, and font size |
+| `platforms/linux.el` | Linux-only server startup, toolbar, and font size |
 | `platforms/windows.el` | Windows server startup, scrolling, toolbar, and installed-font choices |
 | `platforms/android.el` | Android/Termux server socket, touch keyboard, DOCX/PDF setup, scrolling, and font size |
 | `platforms/keybindings-macos.el` | macOS keybinding format and vterm paste source |
