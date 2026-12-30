@@ -4,14 +4,11 @@
 
 (when (fboundp 'tool-bar-mode)
   (tool-bar-mode -1))
-(when (fboundp 'pixel-scroll-precision-mode)
-  (pixel-scroll-precision-mode 1))
+;; Doom's smooth-scroll module turns on `ultra-scroll-mode', which handles the
+;; touchpad.  Don't add another scrolling mode here: touchpad-scroll-mode keeps
+;; scrolling from a 60 Hz timer, which can block input when redisplay is slow.
 
 (use-package! server
   :config
   (unless (server-running-p)
     (server-start)))
-
-(when (require 'touchpad nil t)
-  (setq touchpad-pixel-scroll t)
-  (touchpad-scroll-mode 1))
